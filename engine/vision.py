@@ -30,16 +30,37 @@ class VisionCore:
     def capture_screen_base64(self) -> str:
         """
         Captures the primary monitor and returns it as a base64 encoded PNG.
-        Optimized for latency (Critical Pitfall #4).
+        Optimized for latency (Critical Pitfall #4), with robust GDI fallback for cloud VMs/RDP.
         """
-        monitor = self.sct.monitors[1]  # Primary monitor
-        sct_img = self.sct.grab(monitor)
-        
-        # Convert to PIL Image for fast encoding
-        img = Image.frombytes("RGB", sct_img.size, sct_img.bgra, "raw", "BGRX")
-        
+        img = None
+        mss_err = None
+
+        # Try MSS (high performance)
+        try:
+            if len(self.sct.monitors) > 1:
+                monitor = self.sct.monitors[1]  # Primary monitor
+            else:
+                monitor = self.sct.monitors[0]  # Virtual monitor
+            sct_img = self.sct.grab(monitor)
+            img = Image.frombytes("RGB", sct_img.size, sct_img.bgra, "raw", "BGRX")
+        except Exception as e:
+            mss_err = e
+
+        # Fallback to GDI via PIL ImageGrab (more resilient on remote desktops/VMs)
+        if img is None:
+            try:
+                from PIL import ImageGrab
+                img = ImageGrab.grab()
+            except Exception as pil_err:
+                raise RuntimeError(
+                    f"Screen capture failed. Both capture methods failed:\n"
+                    f"  - MSS error: {mss_err}\n"
+                    f"  - Pillow ImageGrab error: {pil_err}\n"
+                    f"  Tip: If running on a VM via RDP, do not minimize or disconnect the RDP session, "
+                    f"as Windows disables the GUI device context when no active user session is rendered."
+                )
+
         buffered = BytesIO()
-        # Compress slightly to save bandwidth/latency for the VLMs
         img.save(buffered, format="PNG", optimize=True)
         img_str = base64.b64encode(buffered.getvalue()).decode("utf-8")
         
