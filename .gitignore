@@ -1,0 +1,15 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+wheels/
+*.egg-info/
+.env
+
+# API keys — use config.template.json as the safe shareable version
+config.json
+
+# Runtime artifacts — generated during runs, not source code
+screenshots/
+visual_ai_test.txt
+*.log

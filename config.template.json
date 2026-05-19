@@ -1,0 +1,61 @@
+{
+    "_comment": "UI Automation Engine — TEMPLATE Configuration File",
+    "_setup": "Copy this file to config.json and fill in your api_key fields. config.json is gitignored.",
+
+    "vlm": {
+        "provider": "gemini",
+        "_provider_options": ["gemini", "openai", "claude"],
+        "image_max_width": 1280,
+        "_image_max_width_help": "Max screenshot width sent to VLM. Lower = cheaper. 1280 is readable. 800 is minimum.",
+
+        "gemini": {
+            "model": "gemini-2.5-flash",
+            "_model_options": [
+                "gemini-2.5-computer-use-preview-10-2025",
+                "gemini-2.5-flash",
+                "gemini-2.5-pro",
+                "gemini-2.5-flash-lite",
+                "gemini-3-flash",
+                "gemini-3.1-flash-lite",
+                "gemini-3.1-pro"
+            ],
+            "_model_notes": "computer-use=PURPOSE BUILT for UI automation, 2.5-flash=stable+cheap, 2.5-pro=smartest",
+            "_deprecated_do_not_use": [
+                "gemini-1.5-flash",
+                "gemini-1.5-pro",
+                "gemini-2.0-flash",
+                "gemini-2.0-flash-lite"
+            ],
+            "api_key": "",
+            "_api_key_help": "Get a free key at: https://aistudio.google.com/app/apikey"
+        },
+
+        "openai": {
+            "model": "gpt-4o",
+            "_model_options": ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo"],
+            "image_detail": "auto",
+            "_image_detail_help": "auto=cheap+fast, low=fastest, high=accurate but expensive",
+            "api_key": "",
+            "_api_key_help": "Get a key at: https://platform.openai.com/api-keys"
+        },
+
+        "claude": {
+            "model": "claude-3-5-sonnet-20241022",
+            "_model_options": ["claude-3-5-sonnet-20241022", "claude-3-5-haiku-20241022", "claude-3-opus-20240229"],
+            "_model_notes": "sonnet=best balance, haiku=fastest+cheapest, opus=most powerful",
+            "api_key": "",
+            "_api_key_help": "Get a key at: https://console.anthropic.com/settings/keys"
+        }
+    },
+
+    "orchestrator": {
+        "max_steps": 10,
+        "step_pause_seconds": 1.5,
+        "engine_url": "http://127.0.0.1:8000"
+    },
+
+    "safety": {
+        "loop_detection_threshold": 3,
+        "loop_history_size": 5
+    }
+}
